@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories | ReadHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Read<span>Hub</span></a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/books">Books</a>
+        <a href="/categories">Categories</a>
+        {% if session.get('role') == 'admin' %}
+            <a href="/admin">Admin</a>
+        {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+        {% if session.get('user_id') %}
+            <span class="welcome">Hi, {{ session.get('name') }}</span>
+            <a href="/logout" class="nav-btn">Logout</a>
+        {% else %}
+            <a href="/login" class="nav-btn">Login</a>
+            <a href="/register" class="nav-btn signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">FIND YOUR INTEREST</p>
+            <h2>Explore Categories</h2>
+            <p>Choose a reading category and discover something new.</p>
+        </div>
+    </div>
+
+    <div class="category-grid">
+
+        <a href="/books?category=Kids" class="category-card kids">
+            <div class="category-icon">🧸</div>
+            <h3>Kids Corner</h3>
+            <p>Fun learning for young readers.</p>
+            <ul>
+                <li>Alphabets</li>
+                <li>Numbers</li>
+                <li>Rhymes and Stories</li>
+                <li>General Knowledge</li>
+            </ul>
+            <span>Explore Kids Books →</span>
+        </a>
+
+        <a href="/books?category=Students" class="category-card students">
+            <div class="category-icon">🎓</div>
+            <h3>Students Zone</h3>
+            <p>Learning resources for students.</p>
+            <ul>
+                <li>Computer Science</li>
+                <li>Programming</li>
+                <li>Mathematics</li>
+                <li>Academic Books</li>
+            </ul>
+            <span>Explore Student Books →</span>
+        </a>
+
+        <a href="/books?category=Adults" class="category-card adults">
+            <div class="category-icon">📖</div>
+            <h3>Adults Library</h3>
+            <p>Explore knowledge and reading.</p>
+            <ul>
+                <li>General Knowledge</li>
+                <li>Biographies</li>
+                <li>Self Learning</li>
+                <li>Stories</li>
+            </ul>
+            <span>Explore Adult Books →</span>
+        </a>
+
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">DATABASE COLLECTION</p>
+            <h2>Available Book Categories</h2>
+        </div>
+    </div>
+
+    <div class="category-count-grid">
+        {% for item in categories %}
+        <a class="count-card"
+           href="{{ url_for('books', search=item['category']) }}">
+            <h3>{{ item['category'] }}</h3>
+            <p>{{ item['total'] }} book(s) available</p>
+            <span>View Books →</span>
+        </a>
+        {% else %}
+        <p>No book categories available yet.
+           Categories will appear after the admin adds books.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<footer>
+    <h2>ReadHub</h2>
+    <p>Your knowledge journey starts here.</p>
+    <p>© 2026 ReadHub. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

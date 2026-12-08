@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | ReadHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Read<span>Hub</span></a>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/books">Books</a>
+        <a href="/categories">Categories</a>
+    </nav>
+</header>
+
+<section class="auth-container">
+    <div class="auth-card">
+        <div class="auth-icon">📚</div>
+        <p class="eyebrow">JOIN READHUB</p>
+        <h2>Create Your Account</h2>
+        <p class="auth-subtitle">Start your learning and reading journey.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form action="/register" method="POST">
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="Enter your name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Minimum 6 characters"
+                   minlength="6" required>
+
+            <button type="submit" class="primary-btn auth-submit">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="/login">Login here</a>
+        </p>
+    </div>
+</section>
+
+<footer>
+    <h2>ReadHub</h2>
+    <p>Your knowledge journey starts here.</p>
+</footer>
+
+</body>
+</html>

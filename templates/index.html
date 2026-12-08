@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReadHub | Your Online Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Read<span>Hub</span></a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/books">Books</a>
+        <a href="/categories">Categories</a>
+        {% if session.get('role') == 'admin' %}
+            <a href="/admin">Admin</a>
+        {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+        {% if session.get('user_id') %}
+            <span class="welcome">Hi, {{ session.get('name') }}</span>
+            <a href="/logout" class="nav-btn">Logout</a>
+        {% else %}
+            <a href="/login" class="nav-btn">Login</a>
+            <a href="/register" class="nav-btn signup">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="hero-content">
+            <p class="eyebrow">WELCOME TO YOUR DIGITAL LIBRARY</p>
+            <h1>Discover a World<br>of <span>Knowledge</span></h1>
+            <p class="hero-text">
+                Read, learn and explore. Find books and learning
+                resources for every age in one place.
+            </p>
+            <a href="/books" class="primary-btn">Explore Books →</a>
+        </div>
+        <div class="hero-art">
+            <div class="book-emoji">📚</div>
+            <p>Read More. Learn More.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">EXPLORE BY AGE GROUP</p>
+                <h2>Choose Your Reading World</h2>
+            </div>
+        </div>
+
+        <div class="category-grid">
+            <a href="/books?category=Kids" class="category-card kids">
+                <div class="category-icon">🧸</div>
+                <h3>Kids Corner</h3>
+                <p>Rhymes, alphabets, numbers and fun learning.</p>
+                <span>Explore →</span>
+            </a>
+
+            <a href="/books?category=Students" class="category-card students">
+                <div class="category-icon">🎓</div>
+                <h3>Students Zone</h3>
+                <p>Educational books and study materials.</p>
+                <span>Explore →</span>
+            </a>
+
+            <a href="/books?category=Adults" class="category-card adults">
+                <div class="category-icon">📖</div>
+                <h3>Adults Library</h3>
+                <p>Knowledge, stories and general reading.</p>
+                <span>Explore →</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="section latest-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">YOUR NEXT READ</p>
+                <h2>Latest Books</h2>
+            </div>
+            <a href="/books" class="view-link">View All Books →</a>
+        </div>
+
+        <div class="book-grid">
+            {% for book in books %}
+            <div class="book-card">
+                <div class="book-cover">📘</div>
+                <span class="book-category">{{ book.category }}</span>
+                <h3>{{ book.title }}</h3>
+                <p>By {{ book.author }}</p>
+                <a href="/books?search={{ book.title|urlencode }}">Find Book →</a>
+            </div>
+            {% else %}
+            <div class="empty-books">
+                <div>📚</div>
+                <h3>No books added yet</h3>
+                <p>Books added by the administrator will appear here.</p>
+                {% if session.get('role') == 'admin' %}
+                    <a href="/admin" class="primary-btn">Add Your First Book</a>
+                {% else %}
+                    <a href="/login" class="primary-btn">Admin Login</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="about-section">
+        <h2>One Library. Endless Possibilities.</h2>
+        <p>
+            ReadHub makes reading and learning accessible to kids,
+            students and adults through a simple digital library.
+        </p>
+        <a href="/books" class="primary-btn">Start Exploring</a>
+    </section>
+</main>
+
+<footer>
+    <h2>ReadHub</h2>
+    <p>Your knowledge journey starts here.</p>
+    <p>© 2026 ReadHub. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

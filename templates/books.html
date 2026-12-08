@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books | ReadHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .books-container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .books-heading { text-align: center; margin-bottom: 30px; }
+        .books-heading h1 { font-size: 32px; }
+        .eyebrow { color: #ff8c00; font-weight: bold; letter-spacing: 1px; font-size: 12px; }
+        .filter-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 30px; }
+        .filter-bar a { padding: 8px 18px; background: #eee; border-radius: 20px; text-decoration: none; color: #333; font-weight: 600; }
+        .filter-bar a.active, .filter-bar a:hover { background: #1a1a2e; color: #fff; }
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .book-card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .book-card h3 { margin: 0 0 8px; font-size: 19px; }
+        .book-card p { margin: 4px 0; color: #555; font-size: 14px; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; background: #fff3e0; color: #e65100; font-size: 12px; font-weight: bold; }
+        .book-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn { padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; }
+        .btn-view { background: #e3f2fd; color: #1565c0; }
+        .btn-download { background: #1a1a2e; color: #fff; }
+        .btn-read { background: #ff8c00; color: #fff; }
+        .no-pdf { color: #999; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Read<span>Hub</span></a>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/books">Books</a>
+        <a href="/categories">Categories</a>
+        {% if session.get('role') == 'admin' %}
+        <a href="/admin">Dashboard</a>
+        {% endif %}
+    </nav>
+    <div class="nav-actions">
+        {% if session.get('name') %}
+            <span class="welcome">Hi, {{ session.get('name') }}</span>
+            <a href="/logout" class="nav-btn">Logout</a>
+        {% else %}
+            <a href="/login" class="nav-btn">Login</a>
+            <a href="/register" class="nav-btn">Register</a>
+        {% endif %}
+    </div>
+</header>
+
+<main class="books-container">
+    <div class="books-heading">
+        <p class="eyebrow">READHUB LIBRARY</p>
+        <h1>📚 Explore Books</h1>
+        <p>Read, view and download books for Kids, Students and Adults.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+    <!-- SEARCH BOX -->
+<form method="GET" action="/books" style="display:flex; gap:10px; justify-content:center; margin:20px auto; max-width:500px;">
+  <input type="text" name="search" value="{{ search or '' }}" placeholder="🔍 Search by title or author..." style="flex:1; padding:12px 15px; border:1px solid #ddd; border-radius:25px; outline:none;">
+  <button type="submit" style="padding:12px 25px; background:#1a2233; color:white; border:none; border-radius:25px; cursor:pointer;">Search</button>
+</form>
+
+    <!-- Filter by Category -->
+    <div class="filter-bar">
+        <a href="/books" class="active">All Books</a>
+        <a href="/books?category=Kids">Kids</a>
+        <a href="/books?category=Students">Students</a>
+        <a href="/books?category=Adults">Adults</a>
+    </div>
+
+    <!-- Books List -->
+    {% if books %}
+    <div class="books-grid">
+        {% for book in books %}
+        <div class="book-card">
+            <span class="badge">{{ book.category }}</span>
+            <h3>{{ book.title }}</h3>
+            <p><b>Author:</b> {{ book.author }}</p>
+
+            {% if book.description %}
+            <p>{{ book.description }}</p>
+            {% endif %}
+
+            {% if book.content %}
+            <p style="font-size:13px; color:#777;">{{ book.content[:120] }}...</p>
+            {% endif %}
+
+            <!-- PDF VIEW / DOWNLOAD - MAIN PART -->
+            <div class="book-actions">
+                {% if book.pdf_file %}
+                    <a href="/view/{{ book.pdf_file }}" target="_blank" class="btn btn-view">👁 View PDF</a>
+                    <a href="/download/{{ book.pdf_file }}" class="btn btn-download">📥 Download PDF</a>
+                {% else %}
+                    <p class="no-pdf">No PDF available for this book</p>
+                {% endif %}
+                {% if book.link_url %}
+                <a href="/open-link/{{ book.id }}" target="_blank" class="btn btn-view">🔗 Open Link</a>
+{% endif %}
+            </div>
+
+            <p style="margin-top:10px; font-size:12px; color:#aaa;">Book ID: {{ book.id }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <p style="text-align:center; margin-top:40px;">No books available yet. Please check later or ask admin to add books.</p>
+    {% endif %}
+
+</main>
+
+<footer>
+    <h2>ReadHub</h2>
+    <p>Your knowledge journey starts here.</p>
+    <p>© 2026 ReadHub. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | ReadHub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="navbar">
+    <a href="/" class="logo">Read<span>Hub</span></a>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/books">Books</a>
+        <a href="/categories">Categories</a>
+        <a href="/admin">Dashboard</a>
+    </nav>
+    <div class="nav-actions">
+        <span class="welcome">Admin: {{ session.get('name') }}</span>
+        <a href="/logout" class="nav-btn">Logout</a>
+    </div>
+</header>
+
+<main class="admin-container">
+    <div class="admin-heading">
+        <p class="eyebrow">READHUB MANAGEMENT</p>
+        <h1>Admin Dashboard</h1>
+        <p>Manage your digital library from one place.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="admin-stats">
+        <div class="stat-card"><span>📚</span><h2>{{ books|length }}</h2><p>Total Books</p></div>
+        <div class="stat-card"><span>👥</span><h2>{{ users|length }}</h2><p>Registered Users</p></div>
+    </div>
+
+    <section class="admin-panel">
+        <h2>➕ Add New Book or Learning Content</h2>
+        <p class="panel-description">Add books and educational content for different age groups.</p>
+        <form action="/admin/add-book" method="POST" class="admin-form" enctype="multipart/form-data">
+            <label>Book Title</label>
+            <input type="text" name="title" placeholder="Enter book title" required>
+            <label>Author / Content Creator</label>
+            <input type="text" name="author" placeholder="Enter author name" required>
+            <label>Choose Category</label>
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="Kids">Kids</option>
+                <option value="Students">Students</option>
+                <option value="Adults">Adults</option>
+            </select>
+            <label>Book Description</label>
+            <textarea name="description" rows="3" placeholder="Write a short description"></textarea>
+            <label>Book Content / Learning Material</label>
+            <textarea name="content" rows="6" placeholder="Enter learning content, rhymes, alphabets, notes or reading material"></textarea>
+            <label>📤 Upload Book PDF</label>
+            <input type="file" name="pdf_file" accept=".pdf,application/pdf">
+            <small>Only .pdf allowed, max 16 MB</small>
+            <label>🔗 Paste Link (YouTube / Website / Drive)</label>
+<input type="text" name="link_url" placeholder="https://youtube.com/... or https://...">
+<small>You can give PDF only, Link only, or both.</small>
+            <button type="submit" class="primary-btn">Add to ReadHub</button>
+        </form>
+    </section>
+
+    <section class="admin-panel">
+        <h2>📖 Manage Books</h2>
+        {% if books %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>PDF</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td>{{ book.id }}</td>
+                        <td>{{ book.title }}</td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.category }}</td>
+                        <td>
+                            {% if book.pdf_file %}
+                                <a href="/view/{{ book.pdf_file }}" target="_blank">👁 View</a> |
+                                <a href="/download/{{ book.pdf_file }}">⬇ Download</a>
+                            {% else %}
+                                No PDF
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('edit_book', book_id=book.id) }}" class="edit-btn">Edit</a>
+                            <form action="/admin/delete-book/{{ book.id }}" method="POST" onsubmit="return confirm('Delete this book?');">
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>No books available. Add your first book above.</p>
+        {% endif %}
+    </section>
+
+    <section class="admin-panel">
+        <h2>👥 Registered Users</h2>
+        {% if users %}
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr><td>{{ user.id }}</td><td>{{ user.name }}</td><td>{{ user.email }}</td><td>{{ user.role }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>No registered users yet.</p>
+        {% endif %}
+    </section>
+</main>
+<footer><h2>ReadHub</h2><p>Your knowledge journey starts here.</p><p>© 2026 ReadHub. All rights reserved.</p></footer>
+</body>
+</html>
